@@ -1,59 +1,53 @@
 package command
 
-// TrSet is a tr character set argument (SET1 or SET2). Character ranges like
-// "a-z" are expanded by the command before use.
+import gloo "github.com/gloo-foo/framework"
+
+// Option is one setting of [Tr]. The options are [TrDelete], [TrSqueeze] and
+// [TrComplement].
+type Option = gloo.Option[Settings]
+
+// TrSet is a list of characters. See [Tr] for its form.
 type TrSet string
 
-// trDeleteFlag controls character deletion mode (-d).
 type trDeleteFlag bool
 
 const (
-	TrDelete   trDeleteFlag = true
+	// TrDelete deletes characters (-d).
+	TrDelete trDeleteFlag = true
+	// TrNoDelete is the default: delete no characters.
 	TrNoDelete trDeleteFlag = false
 )
 
-// trSqueezeFlag controls character squeeze mode (-s).
 type trSqueezeFlag bool
 
 const (
-	TrSqueeze   trSqueezeFlag = true
+	// TrSqueeze outputs a run of one character as that character once (-s).
+	TrSqueeze trSqueezeFlag = true
+	// TrNoSqueeze is the default: output each character of a run.
 	TrNoSqueeze trSqueezeFlag = false
 )
 
-// trComplementFlag controls set complement mode (-c).
 type trComplementFlag bool
 
 const (
-	TrComplement   trComplementFlag = true
+	// TrComplement uses the characters that are not in the first set (-c).
+	TrComplement trComplementFlag = true
+	// TrNoComplement is the default: use the characters of the first set.
 	TrNoComplement trComplementFlag = false
 )
 
-// flags is the parsed flag set for a tr run.
-type flags struct {
+// Settings is what the options of one [Tr] call select.
+type Settings struct {
 	isDelete     trDeleteFlag
 	isSqueeze    trSqueezeFlag
 	isComplement trComplementFlag
 }
 
-// options folds the recognized tr option values out of opts into a flags
-// value; later options override earlier ones and anything else is ignored.
-func options(opts ...any) flags {
-	var f flags
-	for _, o := range opts {
-		f = f.with(o)
-	}
-	return f
-}
+// Configure selects whether characters are deleted.
+func (v trDeleteFlag) Configure(s Settings) Settings { s.isDelete = v; return s }
 
-// with returns f updated by a single option value.
-func (f flags) with(o any) flags {
-	switch v := o.(type) {
-	case trDeleteFlag:
-		f.isDelete = v
-	case trSqueezeFlag:
-		f.isSqueeze = v
-	case trComplementFlag:
-		f.isComplement = v
-	}
-	return f
-}
+// Configure selects whether runs are squeezed.
+func (v trSqueezeFlag) Configure(s Settings) Settings { s.isSqueeze = v; return s }
+
+// Configure selects the first set or its complement.
+func (v trComplementFlag) Configure(s Settings) Settings { s.isComplement = v; return s }

@@ -7,12 +7,15 @@ import (
 	command "github.com/gloo-foo/cmd-tr"
 )
 
-// Tr builds the tr command: from is set1, to is set2; ranges like "a-z" expand.
-func Tr(from, to command.TrSet, opts ...any) gloo.Command[[]byte, []byte] {
-	return command.Tr(from, to, opts...)
+// Option is one setting of [Tr].
+type Option = command.Option
+
+// Tr edits characters: from is the first set, and to is the second set.
+func Tr(from, to Set, options ...Option) gloo.Command[[]byte, []byte] {
+	return command.Tr(from, to, options...)
 }
 
-// Set names a tr character set argument (set1/set2).
+// Set is a list of characters.
 type Set = command.TrSet
 
 // -d flag: delete characters
