@@ -54,6 +54,7 @@ func TestTr(t *testing.T) {
 		{name: "T6 a backslash at the end", from: "a\\", to: "xy", input: "a\\\n", want: "xy\n"},
 		{name: "T6 octal numbers", from: "\\141\\60\\0600", to: "wxyz", input: "a00\x00\n", want: "wzz\x00\n"},
 		{name: "T6 a digit after an octal number", from: "\\18", to: "xy", input: "\x0118\n", want: "x1y\n"},
+		{name: "T6 a digit after three octal digits", from: "\\0123", to: "xy", input: "3\n", want: "yx\n"},
 		{name: "T6 an octal number that stops", from: "\\400", to: "xy", input: " 0\n", want: "xy\n"},
 		{name: "T6 to upper case", from: "[:lower:]", to: "[:upper:]", input: "hello World 12\n\n\taab-z\n", want: "HELLO WORLD 12\n\n\tAAB-Z\n"},
 		{name: "T6 to lower case", from: "[:upper:]", to: "[:lower:]", input: "hello World 12\n\n\taab-z\n", want: "hello world 12\n\n\taab-z\n"},
